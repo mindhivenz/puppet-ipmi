@@ -40,6 +40,37 @@ class { 'datadog::downtime':
 }
 ```
 
+## Releasing
+
+A change to what the module does on a host is done only once it is a release: the commit that makes the change also bumps `version` in `metadata.json` and adds its `CHANGELOG.md` entry. Control repos pin modules by git tag, so an unreleased change never reaches a host.
+
+| Change | Bump |
+| --- | --- |
+| Removes or renames a parameter, class or fact, or changes a default in a way that alters hosts | major |
+| Adds a feature, parameter, fact or check | minor |
+| Fixes a bug | patch |
+| Touches only docs, CI or msync-synced files | none, and no tag |
+
+1. Bump `version` in `metadata.json`. If the change needs a newer dependency, raise its range in `metadata.json` as well, and release that dependency first.
+2. Add `## Release <x.y.z>` at the top of `CHANGELOG.md`, with `**Features**`, `**Bugfixes**` and `**Breaking changes**` subsections as needed, one bullet per user-visible change.
+3. Run the checks, then commit the bump together with the change: `MHE-<n> <what changed>`.
+4. Push the `MHE-<n>` branch and open a PR against `master`. The person you're working with squash-merges it.
+5. Tag the squash-merge commit on `master` as `v<x.y.z>`, lightweight. A tag on a branch commit points at nothing once the branch is squashed. Pushing a tag is the person's step, so give them the command, after checking that `git log -1 origin/master` is the merge commit (otherwise tag its SHA):
+
+   ```sh
+   git fetch -q origin && git tag v<x.y.z> origin/master && git push origin v<x.y.z>
+   ```
+
+   If they said to commit straight to `master`, tag the local commit and give them `git push --atomic origin master v<x.y.z>`.
+
+The module is released when `git ls-remote --tags origin v<x.y.z>` shows a commit whose `metadata.json` says `<x.y.z>` and whose `CHANGELOG.md` has the entry.
+
+Hosts get the release once a control repo pins the tag: the Releasing section of the control repo's `AGENTS.md` covers it. The tag must be on GitHub first, or r10k and onceover fail to install the module. Find the current pins with:
+
+```sh
+for r in ../*-control; do git -C "$r" fetch -q origin && git -C "$r" grep -n -A1 "puppet-<name>.git" origin/production -- Puppetfile | sed "s|^|${r#../}: |"; done
+```
+
 ## VoxBox gotchas
 
 * VoxBox uses its own `/opt/voxbox/Gemfile` and `/opt/voxbox/Rakefile`, so modules have neither, and msync deletes any that `jig convert` writes.
