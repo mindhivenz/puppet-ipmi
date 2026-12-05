@@ -101,6 +101,10 @@ The hooks in `.githooks/` reinstall `spec/fixtures/modules/` when a branch switc
 
 Each site has a daily downtime, usually 2 hours in the early morning local time. Changes that could disrupt a host in service, such as upgrades, restarts and reboots, are applied only during it. Before adding or changing anything that could disrupt a host, read [docs/agents/downtime.md](docs/agents/downtime.md).
 
+## Issue tracker
+
+Issues are tracked in Jira (project MHE) via the Atlassian MCP. Before creating, reading or closing a ticket, read [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md). Triage labels are applied as Jira labels: see [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+
 ## Adding components
 
 `scripts/voxbox.sh jig new class|defined_type|function|fact|task <name>` adds a component and its spec in the module layout.
