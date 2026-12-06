@@ -65,6 +65,14 @@ A change to what the module does on a host is done only once it is a release: th
 
 The module is released when `git ls-remote --tags origin v<x.y.z>` shows a commit whose `metadata.json` says `<x.y.z>` and whose `CHANGELOG.md` has the entry.
 
+A major release is finished once every module that depends on this one allows the new major. List each dependent's range:
+
+```sh
+for m in ../puppet-*; do git -C "$m" fetch -q origin && git -C "$m" show origin/HEAD:metadata.json | grep -A1 '"mindhive/<name>"' | sed "s|^|${m#../}: |"; done
+```
+
+For each range that stops below the new major, check this release's breaking changes against what the dependent uses. Then raise the upper bound, move its spec fixture to the new tag, and release it as a patch through the steps above. A release that only widens a range changes nothing on hosts, so control repos keep their existing pin.
+
 Hosts get the release once a control repo pins the tag: the Releasing section of the control repo's `AGENTS.md` covers it. The tag must be on GitHub first, or r10k and onceover fail to install the module. Find the current pins with:
 
 ```sh
