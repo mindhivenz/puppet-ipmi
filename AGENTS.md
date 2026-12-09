@@ -61,8 +61,6 @@ A change to what the module does on a host is done only once it is a release: th
    git fetch -q origin && git tag v<x.y.z> origin/master && git push origin v<x.y.z>
    ```
 
-   If they said to commit straight to `master`, tag the local commit and give them `git push --atomic origin master v<x.y.z>`.
-
 The module is released when `git ls-remote --tags origin v<x.y.z>` shows a commit whose `metadata.json` says `<x.y.z>` and whose `CHANGELOG.md` has the entry.
 
 A major release is finished once every module that depends on this one allows the new major. List each dependent's range:
