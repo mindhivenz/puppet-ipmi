@@ -4,7 +4,7 @@ This file is shared by every control repo and `puppet-*` module and synced from 
 
 Each site has a daily downtime, usually 2 hours in the early morning local time. It is a Datadog downtime scoped to the site, with `MAINTENANCE_WINDOW` in its message. While it runs, every host at the site is in downtime.
 
-Any change that can disrupt a host in service is applied only in downtime: package and Helm upgrades, service restarts, reboots and risky config changes. Outside downtime, Puppet keeps the host at its installed state. Gate every such change by default.
+Any change that would disrupt the user, such as an upgrade that restarts a service, a reboot or a risky config change, is applied only in downtime. A change that wouldn't, such as a Helm upgrade that rolls pods without an outage, may apply at any time; say why in a comment beside it.
 
 ## Gating a change
 
@@ -13,8 +13,6 @@ These functions come from [mindhivenz/puppet-datadog](https://github.com/mindhiv
 * `datadog::downtime_upgrade($version = 'latest', $key = undef)` returns `$version` in downtime and `present` outside it. Use it as the `ensure` or `version` of a package, Helm release or similar. A missing resource is still installed straight away; only upgrades wait for downtime.
 * `datadog::is_downtime($key = undef)` returns a Boolean. Use it for any other disruptive change, such as config that restarts a service, a migration, or removing an old release.
 * `$key` names a component, such as `redis`, `nvidia` or `ptp`. When the site is in downtime, every key is too. A key lets an operator apply one component's gated changes on their own (see Forcing downtime). Give a component a key when it is risky enough to upgrade on its own.
-
-Never use an ungated `ensure => latest`.
 
 ## Forcing downtime
 

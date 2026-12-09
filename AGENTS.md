@@ -105,7 +105,7 @@ The hooks in `.githooks/` reinstall `spec/fixtures/modules/` when a branch switc
 
 ## Downtime
 
-Each site has a daily downtime, usually 2 hours in the early morning local time. Changes that could disrupt a host in service, such as upgrades, restarts and reboots, are applied only during it. Before adding or changing anything that could disrupt a host, read [docs/agents/downtime.md](docs/agents/downtime.md).
+Each site has a daily downtime, usually 2 hours in the early morning local time. Changes that would disrupt the user, such as upgrades that restart a service and reboots, are applied only during it. Before adding or changing anything that could disrupt the user, read [docs/agents/downtime.md](docs/agents/downtime.md).
 
 ## Issue tracker
 
